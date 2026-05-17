@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  name          String
+  password      String
+  role          Role     @default(USER)
+  isVerified    Boolean  @default(false)
+  verifyToken   String?
+  resetToken    String?
+  resetExpiry   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  orders        Order[]
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id])
+  cardType        String
+  denomination    Float
+  cardCode        String
+  cardPin         String?
+  walletAddress   String
+  walletNetwork   String
+  usdtAmount      Float
+  rate            Float
+  status          OrderStatus @default(PENDING)
+  adminNote       String?
+  txHash          String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model Rate {
+  id          String   @id @default(uuid())
+  cardType    String   @unique
+  rate        Float
+  isActive    Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  REVIEWING
+  APPROVED
+  PAID
+  REJECTED
+}
